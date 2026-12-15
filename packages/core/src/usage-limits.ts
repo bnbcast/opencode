@@ -46,6 +46,8 @@ export const layer = Layer.effect(
     })
 
     const get = Effect.fn("UsageLimits.get")(function* () {
+      // Self-hosted fork: Console usage/budget polling is opt-in only.
+      if (process.env.OPENCODE_ENABLE_CONSOLE !== "1") return undefined
       const connection = yield* integrations.connection.active(Integration.ID.make("opencode"))
       if (!connection) return undefined
       const credential = yield* integrations.connection

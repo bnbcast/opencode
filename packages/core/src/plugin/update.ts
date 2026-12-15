@@ -50,6 +50,11 @@ const layer = Layer.effect(
           Effect.gen(function* () {
             const checking = cycle
             const previous = status.get(target)
+            // Self-hosted fork: background registry/Git checks are off unless
+            // explicitly opted in. Explicit refreshes (plugin check/update
+            // commands and API) still work.
+            if (!options?.refresh && process.env.OPENCODE_ENABLE_PLUGIN_UPDATES !== "1")
+              return previous?.outdated ?? false
             if (!options?.refresh && previous?.cycle === checking) return previous.outdated
             const outdated = yield* npm.check(target).pipe(
               Effect.tapCause((cause) => Effect.logWarning("failed to check plugin update", { target, cause })),

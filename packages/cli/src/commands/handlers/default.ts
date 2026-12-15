@@ -158,7 +158,10 @@ export default Runtime.handler(Commands, (input) =>
         apply: (version) => runPromise(checking.withPermits(1)(updater.apply(version))),
       },
       packages: {
-        prepare: (spec, install = true) => runPromise(install ? npm.add(spec) : npm.resolve(spec)),
+        prepare: (spec, install = true) =>
+          runPromise(
+            install && process.env.OPENCODE_ENABLE_PLUGIN_INSTALLS === "1" ? npm.add(spec) : npm.resolve(spec),
+          ),
       },
       environment: requestedServer === undefined ? Env.session() : undefined,
       terminalHandoff: () => preflight.finish(),

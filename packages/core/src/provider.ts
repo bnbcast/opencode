@@ -58,7 +58,11 @@ export const loadPackage = Effect.fn("Provider.loadPackage")(function* (input: s
   }
   const parts = specifier.split("/")
   const root = specifier.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] ?? specifier)
-  const installed = yield* npm.add(root).pipe(Effect.mapError((cause) => new LoadError({ package: specifier, cause })))
+  // Self-hosted fork: resolve from the local cache only; downloading provider
+  // packages on first use requires OPENCODE_ENABLE_NPM_INSTALL=1.
+  const fetchPackage =
+    process.env.OPENCODE_ENABLE_NPM_INSTALL === "1" ? npm.add(root) : npm.resolve(root)
+  const installed = yield* fetchPackage.pipe(Effect.mapError((cause) => new LoadError({ package: specifier, cause })))
   const entrypoint = yield* Effect.try({
     try: () => resolveModule(specifier, installed.directory),
     catch: (cause) => new LoadError({ package: specifier, cause }),

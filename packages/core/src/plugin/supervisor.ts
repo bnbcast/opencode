@@ -167,8 +167,17 @@ export const layer = Layer.effectDiscard(
           resolved.failures.map((failure) => ({ ...failure, source: source(failure.source) })),
         )
       yield* apply(immediate)
+      // Self-hosted fork: never install missing package plugins from the
+      // network at startup unless explicitly opted in.
       const resolved = immediate.pending.length
-        ? yield* resolve(modules, pre, post, operations, true, running)
+        ? yield* resolve(
+            modules,
+            pre,
+            post,
+            operations,
+            process.env.OPENCODE_ENABLE_PLUGIN_INSTALLS === "1",
+            running,
+          )
         : immediate
       if (resolved !== immediate) yield* apply(resolved)
       running = resolved.packages

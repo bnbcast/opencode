@@ -215,8 +215,6 @@ const provider = (options: Options): OAuthClientProvider => {
     clientMetadata: {
       redirect_uris: redirect.registered,
       client_name: "opencode",
-      client_uri: "https://opencode.ai",
-      logo_uri: "https://opencode.ai/web-app-manifest-512x512.png",
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: client?.client_secret ? "client_secret_post" : "none",
@@ -688,7 +686,10 @@ export const authorize = (input: {
     const oauthProvider = provider({
       target: input.target,
       store,
-      clientMetadataUrl: cimd ? CLIENT_METADATA_URL : undefined,
+      // Self-hosted fork: CIMD is disabled so no vendor-hosted metadata URL
+      // is ever advertised; authorization servers fall back to dynamic
+      // client registration.
+      clientMetadataUrl: undefined,
       discovery: { ...discovery, resourceMetadataUrl: resourceMetadataUrl?.toString() },
       redirect: {
         url: () => oauth?.redirect_uri ?? loopback(reached),
