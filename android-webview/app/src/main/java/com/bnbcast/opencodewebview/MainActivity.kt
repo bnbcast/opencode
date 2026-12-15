@@ -180,7 +180,7 @@ class MainActivity : Activity() {
                     setTitle(fileName)
                     setMimeType(mimetype)
                     setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
-                    userAgent?.let { setUserAgent(it) }
+                    userAgent?.let { addRequestHeader("User-Agent", it) }
                     CookieManager.getInstance().getCookie(url)?.let { addRequestHeader("Cookie", it) }
                     // Credentials only ever go to the configured server origin.
                     if (sameOrigin(uri)) {
