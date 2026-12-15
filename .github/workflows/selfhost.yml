@@ -116,9 +116,12 @@ jobs:
           retention-days: 7
 
   cli-macos:
-    name: CLI sidecar (macOS arm64)
+    name: CLI sidecar (macOS arm64, cross-compiled on Linux)
     needs: web
-    runs-on: macos-15
+    # Cross-compiled on Ubuntu (upstream's approach): macOS runners for this
+    # repo repeatedly timed out in the queue after 15 minutes with no runner
+    # assigned, while Linux runners are picked up immediately.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -129,11 +132,14 @@ jobs:
         with:
           name: build-web
           path: ${{ runner.temp }}/web
-      - name: Build CLI (arm64)
+      - name: Build CLI (darwin-arm64 cross-compile)
         working-directory: packages/cli
         env:
           OPENCODE_WEB_DIR: ${{ runner.temp }}/web
-        run: bun run script/build.ts --single --skip-install
+          OPENCODE_TARGET: darwin-arm64
+          BUN_COMPILE_RELEASE: bun-v1.4.4
+          GH_TOKEN: ${{ github.token }}
+        run: bun run script/build.ts --skip-install
       - name: Stage binary
         run: |
           mkdir -p "$RUNNER_TEMP/cli-bin"
