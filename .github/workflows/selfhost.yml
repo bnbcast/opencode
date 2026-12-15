@@ -139,7 +139,7 @@ jobs:
           OPENCODE_TARGET: darwin-arm64
           BUN_COMPILE_RELEASE: bun-v1.4.4
           GH_TOKEN: ${{ github.token }}
-        run: bun run script/build.ts --skip-install
+        run: bun run script/build.ts
       - name: Stage binary
         run: |
           mkdir -p "$RUNNER_TEMP/cli-bin"
@@ -235,7 +235,7 @@ jobs:
   desktop-macos:
     name: Desktop (macOS arm64, ad-hoc signed)
     needs: cli-macos
-    runs-on: macos-15
+    runs-on: macos-15-large
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
