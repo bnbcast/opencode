@@ -20,6 +20,16 @@ provider/gateway, your MCP servers, and web tools you invoke.
 | Model catalog refresh (`packages/core` models-dev) | Re-fetched catalog from `models.opencode.ai` every few minutes | Bundled snapshot only. Re-enable with `OPENCODE_ENABLE_MODELS_DEV_REFRESH=1` or an explicit `fetch: true` embed option |
 | Unsigned free models (`packages/core`) | Free hosted models enabled with no account | Disabled by default. Re-enable with `OPENCODE_DISABLE_FREE_MODELS=0` |
 | OTEL/OTLP export (`packages/util`, desktop `otlp-lite`) | Sent traces/logs only if an endpoint was configured | Unchanged: local-only unless **you** set `OTEL_EXPORTER_OTLP_ENDPOINT` |
+| Package plugins | Auto-installed at startup and auto-updated from npm/Git daily | Cache-only by default. Set `OPENCODE_ENABLE_PLUGIN_INSTALLS=1` / `OPENCODE_ENABLE_PLUGIN_UPDATES=1` to allow. Explicit `opencode plugin add|update|check` still works |
+| Hosted Console provider | Fetched config/instructions/skills on connect and polled usage/budgets | Contacted only with `OPENCODE_ENABLE_CONSOLE=1` |
+| Formatter binaries | Auto-downloaded from npm on first format | Cached/system binary only unless `OPENCODE_ENABLE_NPM_INSTALL=1` |
+| Provider SDK packages | Auto-installed from npm on first use | Cache-only resolve unless `OPENCODE_ENABLE_NPM_INSTALL=1` |
+| Ripgrep binary | Downloaded from GitHub releases when no system/bundled copy | Never downloaded unless `OPENCODE_ENABLE_RIPGREP_DOWNLOAD=1`; install ripgrep or set `OPENCODE_RIPGREP_PATH` |
+| Machine relays | Defaulted to n0 public Iroh relays | Direct-only unless you configure `experimental.machine_relays` |
+| Provider attribution | Sent `HTTP-Referer: https://opencode.ai/` to your provider | Sends `http://localhost/` — no vendor origin |
+| Generated config `$schema` | Wrote `https://opencode.ai/...` schema URL into new config files | `$schema` omitted from files this fork creates |
+| MCP OAuth CIMD | Advertised vendor-hosted client metadata URL | CIMD disabled; dynamic registration fallback, no vendor URLs in client metadata |
+| Upstream project avatar | Web UI fetched `opencode.ai/favicon.svg` | Local/generated avatar only |
 
 Still present, by design — only on your action or to your configured endpoints:
 provider/MCP/websearch requests, plugin installs you run, OAuth sign-ins you
