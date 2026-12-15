@@ -235,7 +235,7 @@ jobs:
   desktop-macos:
     name: Desktop (macOS arm64, ad-hoc signed)
     needs: cli-macos
-    runs-on: macos-15-large
+    runs-on: macos-15
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -299,10 +299,25 @@ jobs:
           gradle-version: "8.9"
       - name: Generate wrapper (not checked in)
         working-directory: android-webview
-        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+        # Maven Central rate-limits shared runner IPs (HTTP 429); retry with backoff.
+        run: |
+          attempt=1
+          until gradle wrapper --gradle-version 8.9 --distribution-type bin; do
+            attempt=$((attempt + 1))
+            if [ $attempt -gt 5 ]; then exit 1; fi
+            echo "wrapper generation attempt failed; retrying in 30s"
+            sleep 30
+          done
       - name: Build APKs
         working-directory: android-webview
-        run: ./gradlew lintDebug assembleDebug assembleRelease -PversionCode=${{ github.run_number }} --stacktrace
+        run: |
+          attempt=1
+          until ./gradlew lintDebug assembleDebug assembleRelease -PversionCode=${{ github.run_number }} --stacktrace; do
+            attempt=$((attempt + 1))
+            if [ $attempt -gt 5 ]; then exit 1; fi
+            echo "build attempt failed (possible Maven 429); retrying in 30s"
+            sleep 30
+          done
       - name: Verify release APK signature
         run: |
           export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
