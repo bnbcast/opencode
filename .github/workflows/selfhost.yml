@@ -6,6 +6,8 @@ name: selfhost
 on:
   workflow_dispatch:
   push:
+    branches:
+      - selfhost
     tags:
       - "selfhost-v*"
 
