@@ -118,7 +118,7 @@ jobs:
   cli-macos:
     name: CLI sidecar (macOS arm64)
     needs: web
-    runs-on: macos-latest
+    runs-on: macos-14
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -220,13 +220,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: opencode-desktop-linux-x64
-          path: ${{ runner.temp }}/raw
+          path: |
+            ${{ runner.temp }}/raw/**/*.tar.zst
+            ${{ runner.temp }}/raw/**/*.AppImage
+          if-no-files-found: error
           retention-days: 30
 
   desktop-macos:
     name: Desktop (macOS arm64, ad-hoc signed)
     needs: cli-macos
-    runs-on: macos-latest
+    runs-on: macos-14
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
@@ -265,7 +268,7 @@ jobs:
 
   android:
     name: Android APK (WebView)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -279,7 +282,10 @@ jobs:
       - name: Install SDK components
         run: |
           export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          fi
           echo "Using $SDKMANAGER"
           yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
       - uses: gradle/actions/setup-gradle@v4
@@ -290,12 +296,16 @@ jobs:
         run: gradle wrapper --gradle-version 8.9 --distribution-type bin
       - name: Build APKs
         working-directory: android-webview
-        run: ./gradlew assembleDebug assembleRelease --stacktrace
+        run: ./gradlew lintDebug assembleDebug assembleRelease -PversionCode=${{ github.run_number }} --stacktrace
+      - name: Verify release APK signature
+        run: |
+          export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          "$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --print-certs android-webview/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: opencode-webview-apk
           path: |
             android-webview/app/build/outputs/apk/debug/*.apk
             android-webview/app/build/outputs/apk/release/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
