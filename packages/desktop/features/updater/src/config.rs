@@ -8,7 +8,9 @@ use rune_update::config::{
     DEFAULT_CHECK_INTERVAL, DEFAULT_INITIAL_DELAY, DEFAULT_MANIFEST_TIMEOUT,
     UpdaterConfig as RuneUpdaterConfig,
 };
-const DEFAULT_SERVICE_URL: &str = "https://opencode.ai/update";
+// Self-hosted fork: no default update service. Updates are disabled unless the
+// user explicitly sets OPENCODE_RUNE_UPDATE_FEED to a feed they control.
+const DEFAULT_SERVICE_URL: &str = "";
 use rune_update::feed::{AnomalyFeed, AnomalyProtocol, Feed, allowed_update_url, is_loopback_http};
 use rune_update::hooks::{ExternalOpen, ProfileLease, UpdateHooks};
 use rune_update::model::BuildChannel;
@@ -95,7 +97,9 @@ pub(crate) fn harness_opt_in() -> bool {
 }
 
 pub(crate) fn active_service_url() -> String {
-    debug_feed().unwrap_or_else(|| DEFAULT_SERVICE_URL.to_owned())
+    env("OPENCODE_RUNE_UPDATE_FEED")
+        .or_else(debug_feed)
+        .unwrap_or_else(|| DEFAULT_SERVICE_URL.to_owned())
 }
 
 fn is_unified_service(service_base: &str) -> bool {
@@ -207,7 +211,7 @@ pub(crate) fn build_updater_config() -> RuneUpdaterConfig {
     cfg.bundle_id = bundle_id_for_os();
     cfg.initial_delay = initial_delay();
     cfg.check_interval = DEFAULT_CHECK_INTERVAL;
-    cfg.auto_check = crate::auto_check_enabled();
+    cfg.auto_check = crate::auto_check_enabled() && !service.is_empty();
     cfg.auto_install_on_ready = env("OPENCODE_RUNE_AUTO_INSTALL_ON_READY").as_deref() == Some("1");
     cfg.install_on_quit = crate::install_on_quit_enabled();
     cfg.updates_dir = crate::updates_dir();

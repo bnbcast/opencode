@@ -605,7 +605,14 @@ const make = Effect.gen(function* () {
   })
 
   const inspect = Effect.fnUntraced(function* () {
-    if (OPENCODE_LOCAL || ["1", "true"].includes(process.env.OPENCODE_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")) {
+    // Self-hosted fork: background update checks are off unless explicitly
+    // opted in with OPENCODE_ENABLE_AUTOUPDATE=1. Manual `opencode upgrade`
+    // and `/update` still work on demand.
+    if (
+      OPENCODE_LOCAL ||
+      process.env.OPENCODE_ENABLE_AUTOUPDATE !== "1" ||
+      ["1", "true"].includes(process.env.OPENCODE_DISABLE_AUTOUPDATE?.toLowerCase() ?? "")
+    ) {
       yield* Effect.logInfo("update check skipped", {
         reason: OPENCODE_LOCAL ? "local-install" : "disabled",
         version: OPENCODE_VERSION,

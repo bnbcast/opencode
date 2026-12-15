@@ -43,24 +43,23 @@ pub const TRUST: &str = match option_env!("OPENCODE_OFFICE_ENGINE_TRUST") {
     None => DEV_TRUST,
 };
 
+// Self-hosted fork: no default download feed. An empty source fails closed
+// (`Fault::NotPublished`); point OPENCODE_OFFICE_ENGINE_SOURCE at your own
+// index at build time to enable office-engine downloads from your server.
 const RELEASE_SOURCE: &str = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-    Some(ch) if matches!(ch.as_bytes(), b"stable" | b"latest") => {
-        "https://opencode.ai/update/api/latest/office-engine/opencode"
-    }
-    Some(ch) if matches!(ch.as_bytes(), b"dev") => {
-        "https://opencode.ai/update/api/dev/office-engine/opencode"
-    }
+    Some(ch) if matches!(ch.as_bytes(), b"stable" | b"latest") => "",
+    Some(ch) if matches!(ch.as_bytes(), b"dev") => "",
     Some(ch) if matches!(ch.as_bytes(), b"beta") => "",
     None => {
         if cfg!(debug_assertions) {
-            "https://opencode.ai/update/api/dev/office-engine/opencode"
+            ""
         } else {
             ""
         }
     }
     Some(ch) if matches!(ch.as_bytes(), b"" | b"local") => {
         if cfg!(debug_assertions) {
-            "https://opencode.ai/update/api/dev/office-engine/opencode"
+            ""
         } else {
             ""
         }

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Self-Hosted — downloads</title>
+<meta name="description" content="Telemetry-free self-hosted OpenCode desktop builds and Android APK.">
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; line-height: 1.5; }
+  code { background: #222; padding: .1em .35em; border-radius: .3em; }
+  pre { background: #161616; padding: 1rem; border-radius: .5rem; overflow-x: auto; }
+  a { color: #f0a35e; }
+</style>
+</head>
+<body>
+<h1>OpenCode — self-hosted, telemetry-free</h1>
+<p>Unofficial fork of <a href="https://github.com/anomalyco/opencode">anomalyco/opencode</a>
+(MIT). Builds run in GitHub Actions and contain no analytics, crash reporting,
+auto-update checks, or other phone-home traffic. The only outbound connections
+made by the apps are the ones you configure yourself (LLM provider, MCP servers,
+web tools).</p>
+
+<h2>Downloads</h2>
+<ul>
+  <li><a href="https://github.com/bnbcast/opencode/actions">GitHub Actions artifacts</a> — desktop builds (Windows/Linux/macOS) and the Android APK from the <code>selfhost</code> workflow. Artifacts expire after 90 days; cut a <code>selfhost-v*</code> tag to keep a release in <a href="https://github.com/bnbcast/opencode/releases">Releases</a>.</li>
+  <li>Android: install the <code>.apk</code> artifact, open it, and enter your server URL + password.</li>
+</ul>
+
+<h2>Run your server</h2>
+<pre>OPENCODE_PASSWORD="a-long-secret" opencode serve --hostname 0.0.0.0 --port 4096</pre>
+<p>Keep it on your LAN, VPN, or behind HTTPS — the server can run shell commands,
+so treat its password like a root password.</p>
+
+<h2>Use a local model (optional)</h2>
+<pre>ollama pull qwen3:8b   # then pick it in OpenCode under /models</pre>
+</body>
+</html>

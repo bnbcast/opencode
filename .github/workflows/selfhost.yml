@@ -1,0 +1,120 @@
+name: selfhost
+
+# Telemetry-free self-hosted builds: desktop (Win/Linux/macOS) + Android APK.
+# Manual dispatch, or on tags like selfhost-v1.0.0. Artifacts are unsigned
+# (debug-signed APK, unsigned desktop binaries) — sign before redistributing.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "selfhost-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android APK (WebView)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK components
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Generate wrapper (not checked in)
+        working-directory: android-webview
+        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+      - name: Build APKs
+        working-directory: android-webview
+        run: ./gradlew assembleDebug assembleRelease --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-webview-apk-${{ github.ref_name }}
+          path: |
+            android-webview/app/build/outputs/apk/debug/*.apk
+            android-webview/app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
+
+  desktop-windows:
+    name: Desktop (Windows x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: packages/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build (fast optimized profile, no PGO)
+        run: cargo build --profile release-quick -p opencode-desktop --locked
+      - name: Package portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item ../../target/release/opencode-desktop.exe dist/ -ErrorAction SilentlyContinue
+          Copy-Item target/release/opencode-desktop.exe dist/ -ErrorAction SilentlyContinue
+          Compress-Archive -Path dist/* -DestinationPath opencode-desktop-windows-x64.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-desktop-windows-x64-${{ github.ref_name }}
+          path: packages/desktop/opencode-desktop-windows-x64.zip
+          if-no-files-found: warn
+
+  desktop-linux:
+    name: Desktop (Linux x64)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libudev-dev \
+            libfontconfig1-dev libfreetype6-dev mesa-common-dev libegl1-mesa-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build (fast optimized profile, no PGO)
+        run: cargo build --profile release-quick -p opencode-desktop --locked
+      - name: Package portable tarball
+        run: |
+          mkdir -p dist
+          cp ../../target/release/opencode-desktop dist/ 2>/dev/null || cp target/release/opencode-desktop dist/
+          tar -czf opencode-desktop-linux-x64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-desktop-linux-x64-${{ github.ref_name }}
+          path: packages/desktop/opencode-desktop-linux-x64.tar.gz
+          if-no-files-found: warn
+
+  desktop-macos:
+    name: Desktop (macOS arm64)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: packages/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - name: Build (fast optimized profile, no PGO)
+        run: cargo build --profile release-quick -p opencode-desktop --locked
+      - name: Package portable tarball
+        run: |
+          mkdir -p dist
+          cp ../../target/release/opencode-desktop dist/ 2>/dev/null || cp target/release/opencode-desktop dist/
+          tar -czf opencode-desktop-macos-arm64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-desktop-macos-arm64-${{ github.ref_name }}
+          path: packages/desktop/opencode-desktop-macos-arm64.tar.gz
+          if-no-files-found: warn

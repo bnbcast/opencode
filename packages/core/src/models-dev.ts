@@ -1031,7 +1031,10 @@ export const layer = (options?: Options) =>
       )
 
       const source = options?.url || defaultSource
-      const fetch = options?.fetch ?? true
+      // Self-hosted fork: catalog refresh is opt-in only. The bundled snapshot
+      // is used by default; set OPENCODE_ENABLE_MODELS_DEV_REFRESH=1 (or pass
+      // an explicit `fetch: true` option) to fetch from `source` again.
+      const fetch = options?.fetch === true || process.env.OPENCODE_ENABLE_MODELS_DEV_REFRESH === "1"
       const background = fetch && !process.argv.includes("--get-yargs-completions")
       const scope = yield* Effect.scope
       const useKV = !options?.file
@@ -1188,6 +1191,7 @@ export const layer = (options?: Options) =>
         cached.pipe(Effect.map((snapshots) => view(snapshots, speeds, promotions)))
 
       const refresh: Interface["refresh"] = Effect.fn("ModelsDev.refresh")(function* (force = false) {
+        if (!fetch) return
         yield* lock
           .withPermit(
             Effect.gen(function* () {
