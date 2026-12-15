@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Self-hosted servers often live on a LAN over plain HTTP, so cleartext is
-  permitted, but certificate errors are never bypassed in code (no
-  onReceivedSslError.proceed() anywhere) and cleartext is disabled for
-  public hosts by default config below. If you serve over HTTPS (recommended
-  for anything off-LAN), this still works unchanged.
+  permitted at the platform level. The settings screen warns loudly before
+  saving an http:// URL to a non-private host, and certificate errors are
+  never bypassed in code (no onReceivedSslError.proceed() anywhere).
+  HTTPS (recommended for anything off-LAN) works unchanged.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">

@@ -1,5 +1,7 @@
 <resources>
-    <style name="Theme.OpenCodeWebView" parent="android:Theme.Material.NoActionBar">
+    <!-- Material theme WITH an action bar: the options menu (Server settings /
+         Reload / Open in browser) must always be reachable. -->
+    <style name="Theme.OpenCodeWebView" parent="android:Theme.Material">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorAccent">#D97757</item>
     </style>
