@@ -118,7 +118,7 @@ jobs:
   cli-macos:
     name: CLI sidecar (macOS arm64)
     needs: web
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -229,7 +229,7 @@ jobs:
   desktop-macos:
     name: Desktop (macOS arm64, ad-hoc signed)
     needs: cli-macos
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
