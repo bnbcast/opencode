@@ -210,7 +210,8 @@ export const OpencodePlugin = define<
 >({
   id: "opencode.provider.opencode",
   effect: Effect.fn(function* (ctx) {
-    const disableFree = ["1", "true"].includes(process.env.OPENCODE_DISABLE_FREE_MODELS?.toLowerCase() ?? "")
+    // Self-hosted fork: unsigned free models are off by default (see model.ts).
+    const disableFree = !["0", "false"].includes(process.env.OPENCODE_DISABLE_FREE_MODELS?.toLowerCase() ?? "")
     const client = yield* HttpClient.HttpClient
     // Every request here goes to the Console, which reads the User-Agent to tell which OpenCode a member runs
     // and whether it evaluates the policies it is being sent.
@@ -247,9 +248,11 @@ export const OpencodePlugin = define<
     // Every project signed in to the same workspace shares one fetch, reused while it is younger than `maxAge`.
     const load = Effect.fn("OpencodePlugin.load")(function* (maxAge: Duration.Input = pollInterval, force = false) {
       const connection = yield* ctx.integration.connection.active("opencode")
-      if (!connection) {
+      // Self-hosted fork: the hosted Console is contacted only when explicitly
+      // opted in, even if a connection exists.
+      if (!connection || process.env.OPENCODE_ENABLE_CONSOLE !== "1") {
         reported = undefined
-        return { remote: undefined, connection, organization: undefined }
+        return { remote: undefined, connection: undefined, organization: undefined }
       }
       const status = (status: IntegrationConnection.Status | undefined) => {
         reported = status

@@ -15,7 +15,8 @@ import { ProviderRefresh } from "./refresh.js"
 const integrationID = Integration.ID.make("openrouter")
 const openrouterPackage = "@opencode/ai/providers/openrouter"
 const defaultBaseURL = "https://openrouter.ai/api/v1"
-const referer = { "HTTP-Referer": "https://opencode.ai/", "X-Title": "opencode" }
+// Self-hosted fork: no vendor origin is advertised to the provider.
+const referer = { "HTTP-Referer": "http://localhost/", "X-Title": "opencode" }
 
 const UserModelsResponse = Schema.Struct({ data: Schema.Array(Schema.Unknown) })
 const decodeUserModel = Schema.decodeUnknownOption(Schema.Struct({ id: Schema.NonEmptyString }))

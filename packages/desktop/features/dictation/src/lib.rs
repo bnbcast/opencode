@@ -421,7 +421,9 @@ pub fn apply_fix(host: &mut dyn DictationHost, fix: Fix, tx: &mut Tx) {
     };
     match fix {
         Fix::Install => {
-            harness_log::open_url(tx, hex_client::DOWNLOAD);
+            if !hex_client::DOWNLOAD.is_empty() {
+                harness_log::open_url(tx, hex_client::DOWNLOAD);
+            }
         }
         Fix::OpenHex => {
             if let Err(why) = hex_client::launch(&support, true) {

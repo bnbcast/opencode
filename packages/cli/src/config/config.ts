@@ -7,7 +7,7 @@ import { produce, type Draft } from "immer"
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser"
 import path from "path"
 import { ConfigMigration } from "./migrate"
-import { Info, normalizeLegacyTabs, SchemaURL } from "./schema"
+import { Info, normalizeLegacyTabs } from "./schema"
 
 export * from "./schema"
 
@@ -95,7 +95,7 @@ export const layer = Layer.effect(
           const next = produce(current, update)
           const edits = changes(current, next)
           if (!edits.length) return current
-          const text = (yield* read) ?? JSON.stringify({ $schema: SchemaURL }, null, 2)
+          const text = (yield* read) ?? JSON.stringify({}, null, 2)
           const updated = edits.reduce(
             (text, edit) =>
               applyEdits(

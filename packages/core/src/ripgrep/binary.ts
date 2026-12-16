@@ -127,6 +127,11 @@ export namespace RipgrepBinary {
           const platformKey = `${process.arch}-${process.platform}${musl ? "-musl" : ""}` as keyof typeof PLATFORM
           const config = PLATFORM[platformKey]
           if (!config) throw new Error(`unsupported platform for ripgrep: ${platformKey}`)
+          // Self-hosted fork: never download ripgrep unless explicitly opted in.
+          if (process.env.OPENCODE_ENABLE_RIPGREP_DOWNLOAD !== "1")
+            throw new Error(
+              "ripgrep is not installed and downloads are disabled in this build; install ripgrep or set OPENCODE_RIPGREP_PATH",
+            )
 
           const filename = `ripgrep-${VERSION}-${config.platform}.${config.extension}`
           const url = `https://github.com/BurntSushi/ripgrep/releases/download/${VERSION}/${filename}`

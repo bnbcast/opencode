@@ -538,7 +538,9 @@ const layer = Layer.effect(
           const selected = generation ? yield* pick(generation) : Option.none<string>()
           if (Option.isSome(selected)) return selected
 
-          yield* add(pkg)
+          // Self-hosted fork: formatters use an already-cached/system binary
+          // and never download one unless explicitly opted in.
+          if (process.env.OPENCODE_ENABLE_NPM_INSTALL === "1") yield* add(pkg)
 
           const installed = yield* current(root)
           if (!installed) return Option.none<string>()

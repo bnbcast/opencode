@@ -50,24 +50,23 @@ pub const CEF_TRUST: &str = match option_env!("OPENCODE_BROWSER_CEF_TRUST") {
     None => "",
 };
 
+// Self-hosted fork: no default download feed. An empty source fails closed
+// (`Fault::NotPublished`); point OPENCODE_BROWSER_ENGINE_SOURCE at your own
+// index at build time to enable browser-engine downloads from your server.
 const RELEASE_SOURCE: &str = match option_env!("OPENCODE_RUNE_BUILD_CHANNEL") {
-    Some(ch) if matches!(ch.as_bytes(), b"stable" | b"latest") => {
-        "https://opencode.ai/update/api/latest/browser-engine/opencode"
-    }
-    Some(ch) if matches!(ch.as_bytes(), b"dev") => {
-        "https://opencode.ai/update/api/dev/browser-engine/opencode"
-    }
+    Some(ch) if matches!(ch.as_bytes(), b"stable" | b"latest") => "",
+    Some(ch) if matches!(ch.as_bytes(), b"dev") => "",
     Some(ch) if matches!(ch.as_bytes(), b"beta") => "",
     None => {
         if cfg!(debug_assertions) {
-            "https://opencode.ai/update/api/dev/browser-engine/opencode"
+            ""
         } else {
             ""
         }
     }
     Some(ch) if matches!(ch.as_bytes(), b"" | b"local") => {
         if cfg!(debug_assertions) {
-            "https://opencode.ai/update/api/dev/browser-engine/opencode"
+            ""
         } else {
             ""
         }

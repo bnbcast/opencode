@@ -406,7 +406,8 @@ export const makeMachine = Effect.gen(function* () {
   })
   const iroh = yield* Effect.cached(
     Effect.flatMap(relays, (configured) =>
-      Iroh.listen(enabled, { relays: configured }).pipe(
+      // Self-hosted fork: direct connections only unless relays are configured.
+      Iroh.listen(enabled, { relays: configured ?? false }).pipe(
         Effect.map((endpoint) => ({
           endpoint,
           relays: Array.isArray(configured) && configured.length > 0 ? configured : undefined,

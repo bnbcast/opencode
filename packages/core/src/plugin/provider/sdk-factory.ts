@@ -3,9 +3,14 @@ import { Npm } from "@opencode/util/npm"
 import { importModule, resolveModule } from "@opencode/util/runtime-import"
 
 export const loadSDKFactory = Effect.fnUntraced(function* (npm: Npm.Interface, packageName: string) {
+  // Self-hosted fork: cache-only unless installs are explicitly opted in.
+  const fetchPackage =
+    process.env.OPENCODE_ENABLE_NPM_INSTALL === "1"
+      ? npm.add(installSpec(packageName))
+      : npm.resolve(installSpec(packageName))
   const installedPath = packageName.startsWith("file://")
     ? packageName
-    : yield* npm.add(installSpec(packageName)).pipe(
+    : yield* fetchPackage.pipe(
         Effect.orDie,
         Effect.map((installed) => resolveModule(installed.name, installed.directory)),
       )

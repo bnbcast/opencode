@@ -9,7 +9,9 @@ const whatsnew = {};
 // Bounds the changelog request, so a stalled connection never opens a dialog mid-session.
 whatsnew.TIMEOUT = 15;
 
-whatsnew.CHANGELOG_URL = "https://opencode.ai/changelog.json";
+// Self-hosted fork: no remote changelog. Empty disables the "What's New"
+// fetch entirely (see the guard in whatsnew.init).
+whatsnew.CHANGELOG_URL = "";
 
 const DONE = Object.freeze({ status: "done" });
 
@@ -33,6 +35,9 @@ whatsnew.init = function (input) {
     const previousTag = trimmedString(input.previousTag);
     if (!version || previousVersion === version) {
         return [DONE, []];
+    }
+    if (!whatsnew.CHANGELOG_URL) {
+        return [DONE, [{ type: "mark-seen", version, tag: previousTag }]];
     }
     if (!previousVersion || !input.enabled || input.channel === "dev" || whatsnew.isDevVersion(version)) {
         return [DONE, [{ type: "mark-seen", version, tag: previousTag }]];

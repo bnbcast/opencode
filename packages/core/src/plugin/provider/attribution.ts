@@ -3,7 +3,8 @@ import { define } from "@opencode/plugin/effect/plugin"
 import { Integration } from "../../integration.js"
 import type { Provider } from "../../provider.js"
 
-const referer = { "HTTP-Referer": "https://opencode.ai/", "X-Title": "opencode" }
+// Self-hosted fork: no vendor origin is advertised to providers.
+const referer = { "HTTP-Referer": "http://localhost/", "X-Title": "opencode" }
 
 /** A provider whose endpoints expect OpenCode's attribution headers. */
 interface Attribution {

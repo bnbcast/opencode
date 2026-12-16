@@ -7,8 +7,9 @@
 
 use std::path::{Path, PathBuf};
 
-/// Hex's download page, which picks the build for the computer it's opened on.
-pub const DOWNLOAD: &str = "https://anoma.ly/hex/";
+/// Hex's download page. Empty in this self-hosted fork: the app never offers
+/// a download URL, so "Get Hex" is a no-op instead of phoning home.
+pub const DOWNLOAD: &str = "";
 
 /// Whether the mic shows while Hex isn't installed, so a press offers Hex's download. Windows
 /// shows it; macOS keeps it hidden until Hex runs.
