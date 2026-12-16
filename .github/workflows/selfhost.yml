@@ -115,6 +115,39 @@ jobs:
           path: ${{ runner.temp }}/cli-bin
           retention-days: 7
 
+  cli-linux-arm64:
+    name: CLI binary (Linux arm64, for Android/Termux standalone)
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-bun
+        with:
+          cache: "false"
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-web
+          path: ${{ runner.temp }}/web
+      - name: Build CLI (linux-arm64 cross-compile)
+        working-directory: packages/cli
+        env:
+          OPENCODE_WEB_DIR: ${{ runner.temp }}/web
+          OPENCODE_TARGET: linux-arm64
+          BUN_COMPILE_RELEASE: bun-v1.4.4
+          GH_TOKEN: ${{ github.token }}
+        run: bun run script/build.ts
+      - name: Stage binary
+        run: |
+          mkdir -p "$RUNNER_TEMP/cli-bin"
+          cp packages/cli/dist/cli-linux-arm64/bin/opencode "$RUNNER_TEMP/cli-bin/opencode"
+          chmod +x "$RUNNER_TEMP/cli-bin/opencode"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-linux-arm64
+          path: ${{ runner.temp }}/cli-bin
+          retention-days: 30
+
   desktop-windows:
     name: Desktop (Windows x64, unsigned)
     needs: cli-windows

@@ -76,8 +76,9 @@ so treat the password like a root password. Local models work out of the box:
 
 Install the APK artifact, open it, enter your server URL and password
 (Basic auth user `opencode`). It loads the web UI served by your server;
-nothing runs on the phone and the app talks to no other host. See
-[`android-webview/README.md`](android-webview/README.md).
+the APK itself is only a screen and talks to no host except your server.
+The server can run on another machine **or on the same phone** via
+Termux/proot — see [`standalone-android/README.md`](standalone-android/README.md).
 
 ## Verification status
 
