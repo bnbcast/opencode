@@ -8,6 +8,46 @@
   </a>
 </p>
 <p align="center">The open source AI coding agent.</p>
+
+> ## This fork: self-hosted, telemetry-free
+>
+> Unofficial fork by [bnbcast](https://github.com/bnbcast) of
+> [anomalyco/opencode](https://github.com/anomalyco/opencode) (MIT).
+> All default phone-home traffic is removed — no analytics, crash reporting,
+> auto-update checks, changelog/catalog fetches, or sidecar downloads.
+> The apps only talk to **your** server and the AI provider **you** configure.
+> Full details: [SELFHOST.md](SELFHOST.md).
+>
+> ### Downloads (standalone — runs on its own device)
+>
+> From the [latest release](https://github.com/bnbcast/opencode/releases/latest):
+>
+> - **Windows desktop:** `opencode-desktop-windows-x64.zip` — unzip and run
+>   `opencode-desktop.exe` (the server is bundled inside; no separate install, no account)
+> - **Linux desktop:** `opencode-desktop-linux-x64.tar.zst` / `.AppImage` — the server is bundled inside
+> - **Android:** `app-release.apk` — install it, then enter your server URL and
+>   password. The server can run anywhere you like: on this same phone via
+>   Termux, or on any PC/VPS on your network
+>
+> macOS builds are not included (removed from CI — see SELFHOST.md).
+>
+> ### Run your server
+>
+> ```bash
+> OPENCODE_PASSWORD="a-long-secret" opencode serve --hostname 0.0.0.0 --port 4096
+> ```
+>
+> Keep it on your LAN/VPN or behind HTTPS — the server can run shell commands,
+> so treat the password like a root password. Local models work offline:
+> `ollama pull qwen3:8b`, then pick the model in `/models`.
+>
+> Builds: [GitHub Actions](https://github.com/bnbcast/opencode/actions/workflows/selfhost.yml)
+> · Download page: <https://bnbcast.github.io/opencode/>
+>
+> ---
+>
+> Upstream README continues below.
+
 <p align="center">
   <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
   <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
