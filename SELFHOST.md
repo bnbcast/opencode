@@ -53,7 +53,7 @@ own relay), and documentation/feedback links in menus (opened only when clicked)
 Pushing/updating the `selfhost` branch, or running the **selfhost** workflow
 manually (*Actions → selfhost → Run workflow*), builds:
 
-- Desktop (Windows x64, Linux x64, macOS arm64) — unsigned portable builds
+- Desktop (Windows x64, Linux x64) — unsigned portable builds. macOS builds were removed: GitHub’s arm64 Mac runner pool repeatedly cancelled the job after ~15 minutes queued with no runner assigned.
 - Android APK (debug-signed, sideloadable) from `android-webview/`
 
 Artifacts are attached to the workflow run (90-day retention). Tagging
